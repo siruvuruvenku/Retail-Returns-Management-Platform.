@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: retail-backend}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: retail-backend}}
+  template:
+    metadata: {labels: {app: retail-backend}}
+    spec:
+      containers:
+        - name: backend
+          image: ${ACR_NAME}.azurecr.io/retail-backend:latest
+          ports: [{containerPort: 8080}]
+          env:
+            - {name: DATABASE_URL, valueFrom: {secretKeyRef: {name: retail-secrets,key: database-url}}}
+            - {name: JWT_SECRET, valueFrom: {secretKeyRef: {name: retail-secrets,key: jwt-secret}}}
+          readinessProbe: {httpGet: {path: /actuator/health,port: 8080},initialDelaySeconds: 20}
+          livenessProbe: {httpGet: {path: /actuator/health,port: 8080},initialDelaySeconds: 30}
+          resources: {requests: {cpu: "250m",memory: "512Mi"},limits: {cpu: "1",memory: "1Gi"}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: retail-backend}
+spec: {selector: {app: retail-backend},ports: [{port: 8080,targetPort: 8080}]}

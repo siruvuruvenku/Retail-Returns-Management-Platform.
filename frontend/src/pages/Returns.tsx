@@ -1,0 +1,9 @@
+import {useState}from 'react';
+import {Typography,Button,TextField,Table,TableHead,TableRow,TableCell,TableBody,Paper,Chip,Select,MenuItem,Box}from '@mui/material';
+import {useQuery,useMutation,useQueryClient}from '@tanstack/react-query';
+import api from '../services/api';
+export default function Returns(){const qc=useQueryClient();const [reason,setReason]=useState('DAMAGED');
+ const {data}=useQuery({queryKey:['returns'],queryFn:async()=> (await api.get('/returns')).data});
+ const create=useMutation({mutationFn:()=>api.post('/returns',{reason,customerId:'customer-'+Date.now()}),onSuccess:()=>qc.invalidateQueries({queryKey:['returns']})});
+ const transition=useMutation({mutationFn:(x:any)=>api.post(`/returns/${x.id}/transition`,{to:x.to}),onSuccess:()=>qc.invalidateQueries({queryKey:['returns']})});
+ return <><Typography variant="h4" mb={2}>Retail Returns</Typography><Box display="flex" gap={2}><Select size="small" value={reason} onChange={e=>setReason(e.target.value)}><MenuItem value="DAMAGED">Damaged</MenuItem><MenuItem value="DEFECTIVE">Defective</MenuItem><MenuItem value="WRONG_SIZE">Wrong size</MenuItem><MenuItem value="CUSTOMER_DISSATISFACTION">Customer dissatisfaction</MenuItem></Select><Button variant="contained" onClick={()=>create.mutate()}>Create return</Button></Box><Paper sx={{mt:2}}><Table><TableHead><TableRow><TableCell>Reference</TableCell><TableCell>Reason</TableCell><TableCell>Status</TableCell><TableCell>Action</TableCell></TableRow></TableHead><TableBody>{(data?.content||[]).map((r:any)=><TableRow key={r.id}><TableCell>{r.reference}</TableCell><TableCell>{r.reason}</TableCell><TableCell><Chip label={r.status} size="small"/></TableCell><TableCell><Button size="small" onClick={()=>transition.mutate({id:r.id,to:r.status==='INITIATED'?'AUTHORIZED':r.status==='AUTHORIZED'?'RECEIVED':r.status==='RECEIVED'?'INSPECTED':'CLOSED'})}>Advance</Button></TableCell></TableRow>)}</TableBody></Table></Paper></>}

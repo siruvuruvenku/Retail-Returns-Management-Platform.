@@ -1,0 +1,5 @@
+import {AppBar,Toolbar,Typography,Drawer,List,ListItemButton,ListItemIcon,ListItemText,Box,Button}from '@mui/material';
+import {Dashboard,Inventory2,AssignmentReturn,Category}from '@mui/icons-material';
+import {Outlet,useNavigate}from 'react-router-dom';
+const nav=[['Dashboard','/',<Dashboard/>],['Returns','/returns',<AssignmentReturn/>],['Products','/products',<Category/>],['Inventory','/inventory',<Inventory2/>]];
+export default function Layout(){const navigate=useNavigate();return <Box sx={{display:'flex'}}><Drawer variant="permanent" sx={{width:240,'& .MuiDrawer-paper':{width:240}}}><Toolbar><Typography fontWeight={700}>RetailOS</Typography></Toolbar><List>{nav.map(([t,p,i])=><ListItemButton key={p as string} onClick={()=>navigate(p as string)}><ListItemIcon>{i}</ListItemIcon><ListItemText primary={t}/></ListItemButton>)}</List></Drawer><Box sx={{flexGrow:1}}><AppBar position="static" elevation={0}><Toolbar><Typography sx={{flexGrow:1}}>Enterprise Returns Platform</Typography><Button color="inherit" onClick={()=>{localStorage.clear();navigate('/login')}}>Logout</Button></Toolbar></AppBar><Box component="main" sx={{p:3}}><Outlet/></Box></Box></Box>}

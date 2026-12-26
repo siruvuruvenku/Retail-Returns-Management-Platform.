@@ -1,0 +1,12 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: retail-ingress}
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: retail.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend: {service: {name: retail-backend,port: {number: 8080}}}

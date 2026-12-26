@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: retail-returns-platform
+  datasource:
+    url: ${DATABASE_URL:jdbc:h2:mem:retail;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DATABASE_TO_LOWER=TRUE}
+    username: ${DATABASE_USERNAME:sa}
+    password: ${DATABASE_PASSWORD:}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/retail_inspection}
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cache:
+    type: ${CACHE_TYPE:none}
+server:
+  port: ${SERVER_PORT:8080}
+jwt:
+  secret: ${JWT_SECRET:change-this-development-secret-key-at-least-32-characters}
+  expiration: ${JWT_EXPIRATION:3600000}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
